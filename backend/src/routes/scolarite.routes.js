@@ -4,6 +4,7 @@ const {
   listCourses, createCourse, updateCourse, listEnrollments, listMyEnrollments, createEnrollment, deleteEnrollment
 } = require('../controllers/scolarite.controller');
 const { authenticateToken, authorize } = require('../middleware/auth');
+const { normalizeEnrollmentBody } = require('../middleware/enrollment-contract');
 
 const router = express.Router();
 router.get('/programs', listPrograms);
@@ -20,7 +21,7 @@ router.post('/courses', authorize('ADMIN', 'SCOLARITE'), createCourse);
 router.patch('/courses/:id', authorize('ADMIN', 'SCOLARITE'), updateCourse);
 router.get('/enrollments', authorize('ADMIN', 'SCOLARITE'), listEnrollments);
 router.get('/me/enrollments', listMyEnrollments);
-router.post('/enrollments', authorize('ADMIN', 'SCOLARITE'), createEnrollment);
+router.post('/enrollments', authorize('ADMIN', 'SCOLARITE'), normalizeEnrollmentBody, createEnrollment);
 router.delete('/enrollments/:id', authorize('ADMIN', 'SCOLARITE'), deleteEnrollment);
 
 module.exports = router;
