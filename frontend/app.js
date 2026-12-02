@@ -214,6 +214,14 @@ async function loadMyTranscript() {
   }).join('') : '<tr><td colspan="8" class="muted">Aucune inscription pédagogique pour le moment.</td></tr>';
 }
 
+function initPrintTranscript() {
+  const button = document.querySelector('#print-transcript');
+  if (!button) return;
+  button.addEventListener('click', () => {
+    window.print();
+  });
+}
+
 async function loadMyEnrollments() {
   const body = document.querySelector('#my-enrollment-rows');
   if (!body) return;
@@ -661,4 +669,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initLogin();
   initAdmission();
   initDashboard();
+  initPrintTranscript();
 });

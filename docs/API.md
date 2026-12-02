@@ -66,8 +66,10 @@ Les routes protégées requièrent l’en-tête `Authorization: Bearer <jeton>` 
   - Réponse : `{ enrollments }`
 - `GET /api/scolarite/me/enrollments` (authentifié, dossier étudiant requis) — `{ enrollments }`
 - `POST /api/scolarite/enrollments` (ADMIN, SCOLARITE)
-  - Corps JSON : `{ "etudiant_id", "ue_id", "annee_academique" }`
-  - Règles : l’UE doit appartenir au même programme et au même niveau que l’étudiant ; une seule inscription par étudiant/UE/année académique.
+  - Corps JSON : `{ "etudiant_id", "ue_id"|"unite_enseignement_id", "annee_academique" }`
+  - Le champ `unite_enseignement_id` est accepté pour compatibilité frontend et normalisé en `ue_id`.
+  - Si les deux champs sont fournis avec des valeurs différentes, l'API renvoie `400`.
+  - Règles : l'UE doit appartenir au même programme et au même niveau que l'étudiant ; une seule inscription par étudiant/UE/année académique.
 - `DELETE /api/scolarite/enrollments/:id` (ADMIN, SCOLARITE) — `204`
 
 ## Notes et relevés

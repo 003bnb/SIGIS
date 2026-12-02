@@ -689,6 +689,54 @@ test('admission acceptance creates one student file and role access stays scoped
   );
   testCourseIds.push(otherProgramCourse.rows[0].id);
 
+  // Create a separate student for enrollment contract tests to avoid duplicate enrollment conflicts
+  const contractTestStudent = await db.query(
+    `INSERT INTO etudiants (numero_etudiant, filiere_id, niveau, annee_academique)
+     VALUES ($1, $2, 'L2', '2026-2027')
+     RETURNING id`,
+    [`SIG-CT-${randomUUID().slice(0, 20)}`, testCourses.rows[0].filiere_id]
+  );
+  testStudentIds.push(contractTestStudent.rows[0].id);
+  const contractTestStudentId = contractTestStudent.rows[0].id;
+
+  // Create a second course in the same program for the documented field test
+  const sameProgramCourse = await db.query(
+    `INSERT INTO unites_enseignement (code, intitule, filiere_id, niveau, semestre, ects)
+     VALUES ($1, 'UE même programme', $2, 'L2', 5, 4)
+     RETURNING id`,
+    [`UE-SAME-${randomUUID().slice(0, 8)}`, testCourses.rows[0].filiere_id]
+  );
+  testCourseIds.push(sameProgramCourse.rows[0].id);
+
+  // Test enrollment contract: frontend field unite_enseignement_id works
+  const enrollmentWithFrontendField = await request('/scolarite/enrollments', {
+    method: 'POST',
+    token: adminToken,
+    body: { etudiant_id: contractTestStudentId, unite_enseignement_id: lockedCourse.rows[0].id, annee_academique: '2026-2027' }
+  });
+  assert.equal(enrollmentWithFrontendField.status, 201);
+  assert.ok(enrollmentWithFrontendField.payload.enrollment.id);
+  testEnrollmentIds.push(enrollmentWithFrontendField.payload.enrollment.id);
+
+  // Test enrollment contract: documented ue_id field still works
+  const enrollmentWithDocumentedField = await request('/scolarite/enrollments', {
+    method: 'POST',
+    token: adminToken,
+    body: { etudiant_id: contractTestStudentId, ue_id: sameProgramCourse.rows[0].id, annee_academique: '2026-2027' }
+  });
+  assert.equal(enrollmentWithDocumentedField.status, 201);
+  assert.ok(enrollmentWithDocumentedField.payload.enrollment.id);
+  testEnrollmentIds.push(enrollmentWithDocumentedField.payload.enrollment.id);
+
+  // Test enrollment contract: conflicting ue_id and unite_enseignement_id returns 400
+  const conflictingEnrollment = await request('/scolarite/enrollments', {
+    method: 'POST',
+    token: adminToken,
+    body: { etudiant_id: contractTestStudentId, ue_id: lockedCourse.rows[0].id, unite_enseignement_id: sameProgramCourse.rows[0].id, annee_academique: '2026-2027' }
+  });
+  assert.equal(conflictingEnrollment.status, 400);
+  assert.match(conflictingEnrollment.payload.error, /ne peuvent pas avoir des valeurs diff/);
+
   const wrongProgramEnrollment = await request('/scolarite/enrollments', {
     method: 'POST',
     token: adminToken,

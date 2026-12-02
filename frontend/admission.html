@@ -9,6 +9,7 @@
   <script src="/app.js" defer></script>
 </head>
 <body class="auth-page min-h-screen px-4 py-7">
+  <a href="#admission-form" class="sr-only">Aller au formulaire de candidature</a>
   <main class="auth-card admission-card mx-auto w-full">
     <a class="brand brand-center" href="/"><span class="brand-mark">S</span><span>SIGIS</span></a>
     <p class="eyebrow">Admissions</p>
@@ -38,7 +39,8 @@
         </div>
       </div>
       <label for="diplome">Dernier diplôme (PDF, JPEG ou PNG, 5 Mo maximum)</label>
-      <input id="diplome" name="diplome" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+      <input id="diplome" name="diplome" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required aria-describedby="diplome-help">
+      <span id="diplome-help" class="sr-only">Formats acceptés : PDF, JPEG, PNG. Taille maximale : 5 Mo.</span>
       <button class="button button-primary button-wide" type="submit">Envoyer ma candidature</button>
       <p class="feedback" id="admission-feedback" role="status" aria-live="polite"></p>
     </form>

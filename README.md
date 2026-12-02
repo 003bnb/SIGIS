@@ -123,7 +123,7 @@ Documentation détaillée des endpoints : [docs/API.md](docs/API.md).
 | `PATCH` | `/api/scolarite/courses/:id` | Admin, Scolarité | Modifier une unité d’enseignement |
 | `GET` | `/api/scolarite/enrollments` | Admin, Scolarité | Lister les inscriptions aux UE (filtres `etudiant_id`, `annee_academique`) |
 | `GET` | `/api/scolarite/me/enrollments` | Authentifié (étudiant) | Lister les inscriptions du dossier associé au compte connecté |
-| `POST` | `/api/scolarite/enrollments` | Admin, Scolarité | Inscrire un étudiant à une UE |
+| `POST` | `/api/scolarite/enrollments` | Admin, Scolarité | Inscrire un étudiant à une UE (champ `ue_id` ou `unite_enseignement_id` ; 400 si les deux diffèrent) |
 | `DELETE` | `/api/scolarite/enrollments/:id` | Admin, Scolarité | Supprimer une inscription à une UE |
 | `POST` | `/api/notes` | Admin, Scolarité | Créer ou mettre à jour une note |
 | `GET` | `/api/notes/student/:studentId/transcript` | Admin, Scolarité, étudiant propriétaire | Relevé et agrégats ECTS |

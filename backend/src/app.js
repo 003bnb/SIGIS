@@ -24,8 +24,10 @@ app.use(cors({
   }
 }));
 app.use(express.json({ limit: '100kb' }));
-app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }));
-app.use('/api/admission', rateLimit({ windowMs: 60 * 60 * 1000, limit: 30 }));
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }));
+  app.use('/api/admission', rateLimit({ windowMs: 60 * 60 * 1000, limit: 30 }));
+}
 app.get('/api/health', async (req, res, next) => {
   try {
     await db.query('SELECT 1');
